@@ -26,11 +26,12 @@ import buddy_agent  # noqa: E402
 from sage import sage_html  # noqa: E402
 
 DEFAULT_TASK = "Investigate this program and explain the most important result to a beginner."
-CASES = ["calculator", "task_counter", "average"]
+CASES = ["calculator", "task_counter", "average", "duplicate_finder"]
 CASE_LABELS = {
     "calculator": "calculator",
     "task_counter": "task_counter",
     "average": "average (optional extra)",
+    "duplicate_finder": "duplicate_finder (our extra: slow on purpose)",
 }
 GLOSSARY = """
 - **Test**: a small program that checks one thing, e.g. "given 7 and 2, divide should return 3.5".

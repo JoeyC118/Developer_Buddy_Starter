@@ -26,8 +26,14 @@ import anthropic
 AGENT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = AGENT_DIR.parent
 sys.path.insert(0, str(PROJECT_ROOT))
-
+import tools
 from tools import TOOL_DESCRIPTIONS, inspect_case, run_checks  # noqa: E402
+
+# Our own extra cases live in personal_tests/ so the supplied files stay untouched.
+# This tells the supplied tools where to find them.
+PERSONAL_CASES_FILE = PROJECT_ROOT / "personal_tests" / "cases.json"
+if PERSONAL_CASES_FILE.exists():
+    tools.CASES.update(json.loads(PERSONAL_CASES_FILE.read_text(encoding="utf-8")))
 
 # ---------------------------------------------------------------------------
 # Settings
@@ -36,7 +42,7 @@ MODEL = "claude-opus-5-5"
 MAX_TOOL_CALLS = 4      # assignment limit: at most 4 tool executions per run
 MAX_MODEL_CALLS = 5     # assignment limit: at most 5 model calls per run
 MODEL_TIMEOUT_SECONDS = 60  # give up on one model call after this long
-SUPPORTED_CASES = ["calculator", "task_counter", "average"]
+SUPPORTED_CASES = ["calculator", "task_counter", "average", "duplicate_finder"]
 REQUIRED_TOOLS = {"inspect_case", "run_checks"}  # evidence needed before a report
 TOOL_FUNCTIONS = {"inspect_case": inspect_case, "run_checks": run_checks}
 
@@ -79,6 +85,7 @@ def build_tools():
             "description": "One short sentence: why you are calling this tool now.",
         }
         schema["required"] = ["case_id", "reason"]
+        schema["properties"]["case_id"]["enum"] = SUPPORTED_CASES
         schema["additionalProperties"] = False
         tools.append({
             "name": desc["name"],

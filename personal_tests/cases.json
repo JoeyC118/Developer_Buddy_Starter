@@ -1,0 +1,12 @@
+{
+  "duplicate_finder": {
+    "source": "personal_tests/duplicate_finder.py",
+    "tests": "personal_tests/test_duplicate_finder.py",
+    "rules": [
+      "Input is a list of numbers or strings.",
+      "Return True if any value appears more than once in the list.",
+      "Return False if every value is different.",
+      "Return False for an empty list."
+    ]
+  }
+}
