@@ -147,3 +147,9 @@ header[data-testid="stHeader"] { background: transparent; }
 
 /* Spinner text */
 [data-testid="stSpinner"] p { color: var(--gold-soft) !important; font-style: italic; }
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] summary:hover,
+[data-testid="stExpander"] details[open] > summary {
+  background: transparent !important;
+  color: var(--gold-soft) !important;
+}

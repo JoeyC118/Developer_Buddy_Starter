@@ -16,6 +16,7 @@ Quick test from the project folder:
 import json
 import os
 import sys
+import re
 from datetime import datetime
 from pathlib import Path
 
@@ -34,6 +35,7 @@ from tools import TOOL_DESCRIPTIONS, inspect_case, run_checks  # noqa: E402
 MODEL = "claude-opus-5-5"
 MAX_TOOL_CALLS = 4      # assignment limit: at most 4 tool executions per run
 MAX_MODEL_CALLS = 5     # assignment limit: at most 5 model calls per run
+MODEL_TIMEOUT_SECONDS = 60  # give up on one model call after this long
 SUPPORTED_CASES = ["calculator", "task_counter", "average"]
 REQUIRED_TOOLS = {"inspect_case", "run_checks"}  # evidence needed before a report
 TOOL_FUNCTIONS = {"inspect_case": inspect_case, "run_checks": run_checks}
@@ -59,7 +61,6 @@ def load_system_prompt():
         if prompt:
             return prompt
     return PLACEHOLDER_PROMPT
-
 
 # ---------------------------------------------------------------------------
 # Tool definitions for Claude
@@ -87,6 +88,36 @@ def build_tools():
         })
     return tools
 
+# ---------------------------------------------------------------------------
+# Reading the real test outcome
+# ---------------------------------------------------------------------------
+def checks_outcome(result):
+    """Classify a run_checks result as passed, not_passed, or did_not_run.
+
+    pytest exit code 0 = all passed; 1 = tests ran and at least one failed.
+    Anything else (timeout, pytest missing, collection error) means the tests
+    did not really run, which is NOT evidence of a bug in the sample program.
+    """
+    if result.get("status") == "timeout":
+        return "timeout"
+    if result.get("exit_code") == 0:
+        return "passed"
+    if result.get("exit_code") == 1 and " failed" in result.get("output", ""):
+        return "not_passed"
+    return "did_not_run"
+
+
+def claimed_outcome(report):
+    """What the model wrote after 'TEST STATUS:' in its report, or None."""
+    match = re.search(r"^\W*TEST STATUS\W*(.+)$", report or "", flags=re.MULTILINE | re.IGNORECASE)
+    if not match:
+        return None
+    line = match.group(1).lower().replace("_", " ")
+    for phrase, outcome in (("not passed", "not_passed"), ("did not run", "did_not_run"),
+                            ("timeout", "timeout"), ("passed", "passed")):
+        if phrase in line:
+            return outcome
+    return line.strip()
 
 # ---------------------------------------------------------------------------
 # Running one tool safely
@@ -115,9 +146,12 @@ def execute_tool(name, tool_input, selected_case):
             "note": "This is a tool problem, NOT evidence of a bug in the sample program.",
         }, True, True
 
-    if name == "run_checks" and result.get("status") == "timeout":
-        result["note"] = "The tests did not finish. This is NOT a pass and NOT a confirmed bug."
-        return result, False, True
+    if name == "run_checks":
+        result["outcome"] = checks_outcome(result)
+        if result["outcome"] == "timeout":
+            result["note"] = "The tests started but did not finish in time. This is NOT a pass and NOT a confirmed bug."
+        elif result["outcome"] == "did_not_run":
+            result["note"] = "The tests could not start. This is a tool problem, NOT evidence about the program."
     return result, False, True
 
 
@@ -130,7 +164,7 @@ def short_preview(name, result):
     if name == "run_checks":
         lines = [ln for ln in result.get("output", "").strip().splitlines() if ln.strip()]
         last = lines[-1] if lines else "(no output)"
-        return f"status={result.get('status')}, exit_code={result.get('exit_code')}: {last}"
+        return f"outcome={result.get('outcome')}, exit_code={result.get('exit_code')}: {last}"
     return str(result)[:200]
 
 
@@ -160,7 +194,7 @@ def make_client(api_key=None):
     if not key:
         raise anthropic.AnthropicError(
             "No API key found. Add ANTHROPIC_API_KEY to .streamlit/secrets.toml.")
-    return anthropic.Anthropic(api_key=key)
+    return anthropic.Anthropic(api_key=key, timeout=MODEL_TIMEOUT_SECONDS, max_retries=1)
 
 
 def run_buddy(case_id, task, client=None):
@@ -179,6 +213,7 @@ def run_buddy(case_id, task, client=None):
         "started_at": datetime.now().isoformat(timespec="seconds"),
         "trace": [],
         "report": None,
+        "warnings": [],
         "error": None,
         "tool_calls": 0,
         "model_calls": 0,
@@ -197,6 +232,7 @@ def run_buddy(case_id, task, client=None):
     tools = build_tools()
     system_prompt = load_system_prompt()
     used_tools = set()
+    real_outcome = None     # what the last real test run showed
     messages = [{
         "role": "user",
         "content": f"Selected case: {case_id}\n\nTask: {task}",
@@ -219,11 +255,17 @@ def run_buddy(case_id, task, client=None):
         except anthropic.RateLimitError:
             run["error"] = "The model service is busy or the usage limit was reached. Try again shortly."
             return run
+        except anthropic.APITimeoutError:
+            run["error"] = "The model service took too long to answer. Try again shortly."
+            return run
         except anthropic.APIConnectionError:
             run["error"] = "Could not reach the model service. Check your internet connection."
             return run
         except anthropic.APIStatusError as exc:
             run["error"] = f"The model service returned an error ({exc.status_code}). Try again later."
+            return run
+        except Exception as exc:  # anything unexpected: report it, never crash the app
+            run["error"] = f"The model service could not answer ({type(exc).__name__}). Try again later."
             return run
         run["model_calls"] += 1
 
@@ -261,6 +303,12 @@ def run_buddy(case_id, task, client=None):
             if missing:
                 run["report"] += ("\n\nWarning: this report was written without evidence from "
                                   + ", ".join(sorted(missing)) + ".")
+            claimed = claimed_outcome(text)
+            if real_outcome and claimed != real_outcome:
+                # Never let the report's wording override the real test result.
+                run["warnings"].append(
+                    f"The report's TEST STATUS reads '{claimed}', but the real test run was "
+                    f"'{real_outcome}'. Trust the Observed evidence tab.")
             run["trace"].append({
                 "action": "final report",
                 "reason": "Evidence gathered.",
@@ -282,9 +330,10 @@ def run_buddy(case_id, task, client=None):
                 if executed:
                     run["tool_calls"] += 1
                 # A timed-out test run is not real test evidence.
-                if not is_error and result.get("status") != "timeout":
+                if not is_error and result.get("outcome") not in ("timeout", "did_not_run"):
                     used_tools.add(block.name)
-
+                if not is_error and block.name == "run_checks":
+                    real_outcome = result["outcome"]
             run["trace"].append({
                 "action": f"{block.name}({tool_input.get('case_id')})",
                 "reason": reason,
@@ -310,6 +359,7 @@ def run_buddy(case_id, task, client=None):
 # ---------------------------------------------------------------------------
 # Saving runs (for the "Replay a saved run" feature)
 # ---------------------------------------------------------------------------
+REPLAY_DIR = PROJECT_ROOT / "replays"
 def save_run(run, path):
     """Save a finished run to a JSON file so it can be replayed later."""
     Path(path).write_text(json.dumps(run, indent=2), encoding="utf-8")
@@ -330,3 +380,9 @@ if __name__ == "__main__":
               f"   result: {step['result']}\n   next:   {step['next']}")
     print(f"\nModel calls: {result['model_calls']}  Tool calls: {result['tool_calls']}")
     print("\nERROR: " + result["error"] if result["error"] else "\n" + result["report"])
+    for warning in result["warnings"]:
+        print("WARNING: " + warning)
+    if result["report"] and "--save" in sys.argv:
+        REPLAY_DIR.mkdir(exist_ok=True)
+        save_run(result, REPLAY_DIR / f"{case}.json")
+        print(f"\nSaved to replays/{case}.json")
