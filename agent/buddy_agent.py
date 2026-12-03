@@ -301,8 +301,10 @@ def run_buddy(case_id, task, client=None):
                 continue
             run["report"] = text or "(The model returned an empty report.)"
             if missing:
-                run["report"] += ("\n\nWarning: this report was written without evidence from "
-                                  + ", ".join(sorted(missing)) + ".")
+                run["warnings"].append(
+                    "This report was written WITHOUT usable evidence from "
+                    + ", ".join(sorted(missing)) + ". Treat it as incomplete: any test status "
+                    "or finding in it was not confirmed by a real result.")
             claimed = claimed_outcome(text)
             if real_outcome and claimed != real_outcome:
                 # Never let the report's wording override the real test result.

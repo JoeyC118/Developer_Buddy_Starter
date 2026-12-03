@@ -37,10 +37,13 @@ GLOSSARY = """
 - **pytest**: the tool that runs the tests and reports which passed or failed.
 - **assert**: the line in a test that compares the actual result with the expected one.
 - **Passed / not passed**: whether every supplied test succeeded. Passing tests are evidence, not proof the code is perfect.
-- **Exit code**: a number pytest returns. 0 means all tests passed; anything else means they did not.
+- **Timeout / did not run**: the tests took too long, or could not start. Neither is a pass, and neither is a confirmed bug.
+- **Exit code**: a number pytest returns. 0 means all tests passed, and 1 means at least one test failed. Other numbers mean the tests could not run properly, which says nothing about the program.
 - **Time complexity (Big-O)**: how the running time grows as the input grows.
+- **Input size (n)**: how much data the code is given, such as the number of items in a list. 
 - **O(1)**: constant time; the same amount of work no matter the input size.
 - **O(n)**: linear time; the work grows in step with the number of items.
+- **Behavior fix**: a change that alters what the code returns or raises, usually to meet a requirement.
 - **Refactoring**: changing how code is written without changing what it does.
 """
 
@@ -176,7 +179,7 @@ def render_result(result):
         st.caption("The AI's explanation and suggestions, based on the Observed evidence tab. "
                    "Suggestions are never applied automatically. You decide.")
         if result.get("report"):
-            st.markdown(result["report"])
+            st.markdown(result["report"].replace("\n", "  \n"))
         else:
             st.markdown("*The Sage reached no conclusion this time. See the note above.*")
 
