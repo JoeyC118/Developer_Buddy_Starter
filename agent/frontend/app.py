@@ -341,19 +341,47 @@ with ctrl_col, st.container(key="panel_controls", height=PANEL_HEIGHT):
     col_reset.button("Reset", on_click=reset, width="stretch")
     with st.expander("📖 The Sage's glossary"):
         st.markdown(GLOSSARY)
+    # with st.expander("⏪ Replay a saved run"):
+    #     st.caption("Shows one of your earlier runs from this visit again, without calling the model. "
+    #                "It is not a fresh run. Reloading the page clears this list.")
+    #     history = st.session_state.history
+    #     if not history:
+    #         st.markdown("*You haven't run the buddy yet during this visit.*")
+    #     else:
+    #         pick = st.selectbox(
+    #             "Your earlier runs", range(len(history) - 1, -1, -1),
+    #             format_func=lambda i: f"#{i + 1} · {history[i]['case_id']} · {history[i]['started_at'][11:]}")
+    #         if st.button("Show saved run"):
+    #             st.session_state.result = {**history[pick], "replay": True}
+    #             st.rerun()
     with st.expander("⏪ Replay a saved run"):
-        st.caption("Shows one of your earlier runs from this visit again, without calling the model. "
-                   "It is not a fresh run. Reloading the page clears this list.")
+        st.caption("Shows a recording of an earlier run without calling the model. "
+                   "It is not a fresh run.")
         history = st.session_state.history
-        if not history:
-            st.markdown("*You haven't run the buddy yet during this visit.*")
+        saved_files = sorted(buddy_agent.REPLAY_DIR.glob("*.json")) if buddy_agent.REPLAY_DIR.exists() else []
+        # Recordings shipped with the app first, then runs from this visit (newest first).
+        options = [("file", path) for path in saved_files] + \
+                  [("visit", i) for i in range(len(history) - 1, -1, -1)]
+
+        def replay_label(option):
+            kind, ref = option
+            if kind == "file":
+                return f"Saved recording · {ref.stem}"
+            return f"This visit #{ref + 1} · {history[ref]['case_id']} · {history[ref]['started_at'][11:]}"
+
+        if not options:
+            st.markdown("*No saved runs are available yet.*")
         else:
-            pick = st.selectbox(
-                "Your earlier runs", range(len(history) - 1, -1, -1),
-                format_func=lambda i: f"#{i + 1} · {history[i]['case_id']} · {history[i]['started_at'][11:]}")
+            pick = st.selectbox("Saved runs", options, format_func=replay_label)
             if st.button("Show saved run"):
-                st.session_state.result = {**history[pick], "replay": True}
-                st.rerun()
+                kind, ref = pick
+                try:
+                    chosen = buddy_agent.load_run(ref) if kind == "file" else history[ref]
+                except Exception:
+                    st.error("That saved run could not be read.")
+                else:
+                    st.session_state.result = {**chosen, "replay": True}
+                    st.rerun()
 
 with sage_col, st.container(key="panel_sage", height=PANEL_HEIGHT):
     st.markdown('<div class="panel-title">🧐 The Sage</div>', unsafe_allow_html=True)

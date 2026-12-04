@@ -2,7 +2,7 @@
   "case_id": "task_counter",
   "task": "Investigate this program and explain the most important result to a beginner.",
   "model": "claude-opus-5-5",
-  "started_at": "2026-12-03T13:52:53",
+  "started_at": "2026-12-04T12:38:19",
   "trace": [
     {
       "action": "inspect_case(task_counter)",
@@ -23,7 +23,7 @@
     },
     {
       "action": "run_checks(task_counter)",
-      "reason": "To get the real test results for task_counter.",
+      "reason": "To see whether the supplied tests pass.",
       "result": "outcome=passed, exit_code=0: 3 passed in 0.01s",
       "raw_result": {
         "case_id": "task_counter",
@@ -36,15 +36,46 @@
       "next": "Sent this result back to the model."
     },
     {
+      "action": "analyze_complexity(task_counter)",
+      "reason": "To get the Big-O estimate for each function.",
+      "result": "Big-O estimates: count_completed O(n)",
+      "raw_result": {
+        "case_id": "task_counter",
+        "method": "Static analysis: the tool read the source code's structure. The code was not run or timed.",
+        "input_size": "n = the size of the function's input, such as the number of items in a list.",
+        "functions": [
+          {
+            "function": "count_completed",
+            "line": 1,
+            "big_o": "O(n)",
+            "why": [
+              "line 2: comprehension/generator loops over `tasks` (loop nesting depth 1)"
+            ],
+            "assumptions": []
+          }
+        ],
+        "slowest": {
+          "function": "count_completed",
+          "big_o": "O(n)"
+        },
+        "general_assumptions": [
+          "Worst case: every loop is assumed to run to the end, though an early return can stop sooner.",
+          "Simple operations (+, -, ==, indexing, len(), one dict/set lookup) count as O(1).",
+          "Numbers are assumed to be ordinary-sized; arithmetic on enormous integers is slower."
+        ]
+      },
+      "next": "Sent this result back to the model."
+    },
+    {
       "action": "final report",
       "reason": "Evidence gathered.",
       "result": "Report written.",
       "next": "Done."
     }
   ],
-  "report": "Ah, a tidy little program, my friend. All 3 supplied tests for `count_completed` passed, and I found no bug. The function looks at each task once, so it runs in O(n) time, which is as fast as this job allows. You don't need to change the code. An extra test would just give you a little more confidence.\n\nCASE: task_counter\nREQUIREMENT: Return the number of tasks with done equal to True.\nTEST STATUS: passed\nEVIDENCE: 3 passed in 0.01s\nMOST IMPORTANT FINDING: The supplied checks passed. They cover an empty list (returns 0), a mixed list (returns 2) and a list with only an unfinished task (returns 0). That matches the requirements they test.\n\nTIME COMPLEXITY: Big O notation is a short way to say how a program's work grows as its input grows. Here, n is the number of task dictionaries in the list. The single line `sum(1 for task in tasks if task[\"done\"])` goes through the list once. For each task it does a quick dictionary lookup, which I'm assuming takes constant time, as it normally does in Python. So the total is O(n). It's like a shepherd counting his sheep through the gate one by one: he can't know how many have come home without seeing each one. Any correct solution has to check every task at least once, so O(n) is already the best possible. No refactoring is needed. (A refactoring is a change to how code is written that keeps its behavior exactly the same.) Note that I worked this out by reading the code. I didn't time it.\n\nSUGGESTED NEXT STEP: No code change is needed, so I suggest one more test: `assert count_completed([{\"done\": True}, {\"done\": True}, {\"done\": True}]) == 3`. It checks \"Return the number of tasks with done equal to True.\" in the case where every task is finished, which the current tests don't cover.\n\nLIMITATION: Only the 3 supplied tests were run, and they use tiny lists. Passing them doesn't prove the code is right for every input, such as very large lists or a dictionary with no \"done\" key. I also judged the speed by reading the code, not by measuring it.",
+  "report": "Ah, a tidy little program, my friend. All 3 of the supplied checks passed, so `count_completed` does what the tests ask: it returns 0 for an empty list, counts only the tasks marked done, and skips the ones that aren't. The time complexity tool rated it O(n), and that's already as fast as this job can be. I don't recommend changing the code, only adding one more test.\n\nCASE: task_counter\nREQUIREMENT: Return the number of tasks with done equal to True.\nTEST STATUS: passed\nEVIDENCE: 3 passed in 0.01s\nMOST IMPORTANT FINDING: The supplied checks passed. The tests cover the empty list, a mixed list and a list with one unfinished task, and all three got the expected answers.\n\nTIME COMPLEXITY: The tool reported O(n) for `count_completed`. Big O is a rough way of describing how a program's running time grows as its input gets bigger. Here, n is the number of tasks in the list. The tool says this because line 2 goes through `tasks` once, from start to end, checking each task's \"done\" value one time. So twice as many tasks takes about twice as long. Think of a teacher walking down one row of desks and collecting homework once: you can't count the finished tasks without looking at each one at least once. That means O(n) is the best possible here, and no faster version is worth chasing.\n\nSUGGESTED NEXT STEP: No code change is needed. I suggest one extra test instead: a list where every task is done, such as `count_completed([{\"done\": True}, {\"done\": True}, {\"done\": True}]) == 3`. It would check the requirement \"Return the number of tasks with done equal to True.\" when there are no unfinished tasks to skip.\n\nLIMITATION: Passing tests don't prove the code is perfect. These three tests don't try unusual input, such as a task that has no \"done\" key. Also, the complexity result is an estimate from reading the code, not from timing it.",
   "warnings": [],
   "error": null,
-  "tool_calls": 2,
+  "tool_calls": 3,
   "model_calls": 2
 }

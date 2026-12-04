@@ -210,7 +210,7 @@ def make_client(api_key=None):
     if not key:
         raise anthropic.AnthropicError(
             "No API key found. Add ANTHROPIC_API_KEY to .streamlit/secrets.toml.")
-    return anthropic.Anthropic(api_key=key, timeout=MODEL_TIMEOUT_SECONDS, max_retries=1)
+    return anthropic.Anthropic(api_key=key, timeout=MODEL_TIMEOUT_SECONDS, max_retries=0)
 
 
 def run_buddy(case_id, task, client=None):
@@ -343,6 +343,10 @@ def run_buddy(case_id, task, client=None):
 
             if run["tool_calls"] >= MAX_TOOL_CALLS:
                 result, is_error = {"error": "Tool limit reached. Write the report now."}, True
+            elif block.name in used_tools:
+                # Already have good evidence from this tool: refuse the repeat, run nothing.
+                result, is_error = {"error": f"You already have a successful {block.name} result. "
+                                             "Use it instead of calling the tool again."}, True
             else:
                 result, is_error, executed = execute_tool(block.name, tool_input, case_id)
                 if executed:
