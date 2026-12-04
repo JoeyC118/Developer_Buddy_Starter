@@ -179,7 +179,7 @@ def render_waiting():
         st.markdown(
             "### What you will get\n"
             "After you press **Run my buddy**, the Sage reads the program, runs its real tests, "
-            "and uses a complexity tool to measure its Big-O. Then he writes you a report.\n\n"
+            "and uses a complexity tool to estimate its Big-O. Then he writes you a report.\n\n"
             "### How to read the results\n"
             "- **🕯️ The Sage's counsel**: his plain-language advice. Start here.\n"
             "- **🔎 Observed evidence**: the raw facts from the tools (requirements, test output, "
@@ -281,7 +281,7 @@ def render_result(result):
             st.markdown("\n".join(rows))
             st.caption(complexity.get("method", ""))
         else:
-            st.markdown("*No complexity measurement was recorded for this run.*")
+            st.markdown("*No complexity estimate was recorded for this run.*")
 
     # 3. Journal: the activity trace
     with tab_journal, st.container(key="journal", height=TAB_HEIGHT):
@@ -321,7 +321,7 @@ st.markdown(
     '<div class="step"><span class="num">2</span><div><b>Ask the Sage</b>'
     "<span>write a request, or keep the example</span></div></div>"
     '<div class="step"><span class="num">3</span><div><b>Press Run my buddy</b>'
-    "<span>he reads, tests, and measures the code</span></div></div>"
+    "<span>he reads, tests, and analyzes the code</span></div></div>"
     '<div class="step"><span class="num">4</span><div><b>Read the results</b>'
     "<span>start with the counsel, then check the evidence</span></div></div>"
     "</div>",
@@ -397,7 +397,7 @@ if run_clicked:
     else:
         sage_slot.markdown(sage_html("pondering"), unsafe_allow_html=True)
         with out_panel:
-            with st.spinner("The Sage is reading the code, running the tests, and measuring its speed..."):
+            with st.spinner("The Sage is reading the code, running the tests, and estimating its time complexity..."):
                 st.session_state.result = buddy_agent.run_buddy(case, task.strip())
         if st.session_state.result.get("report"):
             st.session_state.history.append(st.session_state.result)
