@@ -1,12 +1,14 @@
 /* Fireplace-mansion study: dark wood, ember glow, gold trim, parchment. */
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=EB+Garamond:ital@0;1&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap');
 
 :root {
   --gold: #d4a64a;
   --gold-soft: #e9cf8f;
   --ink: #2b1d12;
   --parchment: #f3e6c8;
-  --text: #efe2c6;
+  --text: #f3e8d0;
+  --panel: rgba(22, 11, 5, .72);
+  --panel-border: #8a6a2f;
 }
 
 /* Wood-panelled walls with a warm glow from the fireplace below */
@@ -32,49 +34,91 @@
 header[data-testid="stHeader"] { background: transparent; }
 
 /* Fit everything on one screen: trim Streamlit's default page padding */
-.block-container { padding-top: 1.4rem !important; padding-bottom: .5rem !important; max-width: 100% !important; }
+.block-container { padding-top: 1.1rem !important; padding-bottom: .4rem !important; max-width: 100% !important; }
 
-/* Output tabs */
-[data-baseweb="tab-list"] { gap: .4rem; }
-[data-baseweb="tab"] p {
-  color: var(--gold-soft) !important; font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.1rem !important; font-weight: 700;
-}
-[data-baseweb="tab-highlight"] { background-color: var(--gold) !important; }
-[data-baseweb="tab-border"] { background-color: #6b4a22 !important; }
-
-/* Type */
-.stApp p, .stApp li, .stApp label { font-family: 'EB Garamond', Georgia, serif; }
-.stApp p, .stApp li { color: var(--text); font-size: 1.08rem; }
+/* ---------- Type: larger and easier to read ---------- */
+.stApp p, .stApp li, .stApp label, .stApp td, .stApp th { font-family: 'EB Garamond', Georgia, serif; }
+.stApp p, .stApp li { color: var(--text); font-size: 1.2rem; line-height: 1.5; }
+.stApp td, .stApp th { color: var(--text); font-size: 1.08rem; }
 .stApp h1, .stApp h2, .stApp h3 {
   font-family: 'Cormorant Garamond', Georgia, serif !important;
   color: var(--gold-soft) !important;
 }
+.stApp h3 { font-size: 1.5rem !important; padding: .2rem 0 .1rem !important; }
+.stApp code { font-size: 1rem; }
+.stApp pre code { font-size: 1rem !important; }
+
+/* ---------- Header ---------- */
 .title {
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 2.3rem; font-weight: 700; text-align: center; line-height: 1.1;
-  color: var(--gold-soft); margin: 0; letter-spacing: .03em;
+  font-size: 3.2rem !important; font-weight: 700; text-align: left; line-height: 1.05 !important;
+  color: var(--gold-soft) !important; margin: 0 !important; letter-spacing: .03em;
   text-shadow: 0 0 18px rgba(255, 150, 60, .35);
 }
 .intro {
-  text-align: center; max-width: 1000px; margin: .1rem auto .8rem;
-  font-style: italic; font-size: .98rem !important; color: #d9c7a3 !important;
+  text-align: left; max-width: none; margin: .3rem 0 .7rem !important;
+  font-style: italic; font-size: 1.35rem !important; line-height: 1.4 !important; color: #e2d2b0 !important;
 }
+
+/* How-to strip: four numbered steps */
+.steps { display: flex; gap: .7rem; margin: 0 0 .8rem; }
+.step {
+  flex: 1; display: flex; align-items: center; gap: .65rem;
+  background: var(--panel); border: 1px solid var(--panel-border); border-radius: 10px;
+  padding: .45rem .8rem;
+}
+.step .num {
+  flex: none; width: 2rem; height: 2rem; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, #7a2e1d, #4e1a10); border: 1px solid var(--gold);
+  color: var(--gold-soft); font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 1.25rem;
+  /* Garamond's numbers normally sit low like letters with tails; "lining" numbers sit centered. */
+  font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1;
+  line-height: 1; padding: 0; text-align: center;
+}
+.step b {
+  display: block; color: var(--gold-soft);
+  font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.22rem; line-height: 1.1;
+}
+.step span:not(.num) {
+  display: block; color: #d9c7a3; font-family: 'EB Garamond', Georgia, serif; font-size: 1.02rem; line-height: 1.2;
+}
+
+/* ---------- The three panels: one shared look ---------- */
+.st-key-panel_controls, .st-key-panel_sage, .st-key-panel_output {
+  background: var(--panel); border: 1px solid var(--panel-border) !important; border-radius: 12px;
+  padding: .7rem 1rem .8rem; box-shadow: 0 8px 26px rgba(0, 0, 0, .45), inset 0 0 30px rgba(0, 0, 0, .35);
+}
+.panel-title {
+  font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.55rem; font-weight: 700;
+  color: var(--gold-soft); border-bottom: 1px solid #6b4a22; padding-bottom: .25rem; margin-bottom: .15rem;
+  text-shadow: 0 0 12px rgba(255, 150, 60, .25);
+}
+.blurb { font-style: italic; color: #d9c7a3 !important; font-size: 1.08rem !important; margin: -.4rem 0 0 !important; }
+
+/* Output tabs */
+[data-baseweb="tab-list"] { gap: .5rem; }
+[data-baseweb="tab"] p {
+  color: var(--gold-soft) !important; font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.25rem !important; font-weight: 700;
+}
+[data-baseweb="tab-highlight"] { background-color: var(--gold) !important; }
+[data-baseweb="tab-border"] { background-color: #6b4a22 !important; }
 
 /* Inputs look like parchment */
 [data-testid="stWidgetLabel"] p {
   color: var(--gold-soft) !important;
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.2rem !important; font-weight: 700;
+  font-size: 1.3rem !important; font-weight: 700;
 }
 .stTextArea textarea {
   background: var(--parchment) !important; color: var(--ink) !important;
-  font-family: 'EB Garamond', Georgia, serif !important; font-size: 1.05rem !important;
+  font-family: 'EB Garamond', Georgia, serif !important; font-size: 1.15rem !important;
 }
 [data-baseweb="select"] > div {
-  background: var(--parchment) !important; border-color: #8a6a2f !important;
+  background: var(--parchment) !important; border-color: var(--panel-border) !important;
 }
-[data-baseweb="select"] * { color: var(--ink) !important; }
+[data-baseweb="select"] * { color: var(--ink) !important; font-size: 1.1rem; }
 
 /* Buttons: burgundy leather with gold trim */
 .stButton button {
@@ -84,26 +128,29 @@ header[data-testid="stHeader"] { background: transparent; }
 }
 .stButton button p {
   color: #f6e7c1 !important; font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.2rem !important; font-weight: 700;
+  font-size: 1.3rem !important; font-weight: 700;
 }
 .stButton button:hover {
   border-color: var(--gold-soft) !important;
   box-shadow: 0 0 14px rgba(212, 166, 74, .45);
 }
 
-/* The Sage and his speech bubble */
+/* ---------- The Sage and his speech bubble ---------- */
+/* The Sage's panel never scrolls: he is sized to fit inside it. */
+.st-key-panel_sage, .st-key-panel_sage [data-testid="stVerticalBlock"] { overflow: hidden !important; scrollbar-width: none; }
+.st-key-panel_sage ::-webkit-scrollbar { display: none; }
 .sage-wrap { text-align: center; }
 .sage-img {
-  width: 100%; max-width: 230px;
+  width: auto; height: auto; max-width: 100%; max-height: 360px;
   animation: bob 4s ease-in-out infinite;
   filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .6));
 }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 .speech {
-  position: relative; max-width: 300px; margin: 1.8rem auto .9rem;
+  position: relative; max-width: 320px; margin: .8rem auto .9rem;
   padding: .6rem .85rem; border: 2px solid #b8893a; border-radius: 14px;
   background: var(--parchment); color: var(--ink);
-  font-family: 'EB Garamond', Georgia, serif; font-style: italic; font-size: .98rem; line-height: 1.3;
+  font-family: 'EB Garamond', Georgia, serif; font-style: italic; font-size: 1.1rem; line-height: 1.35;
 }
 .speech::after {
   content: ""; position: absolute; bottom: -12px; left: 50%; transform: translateX(-50%);
@@ -111,45 +158,76 @@ header[data-testid="stHeader"] { background: transparent; }
 }
 .speech .who {
   display: block; font-style: normal; font-weight: 700; color: #6b2a14;
-  font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.1rem;
+  font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem;
 }
 
-/* Observed evidence + journal: dark leather panels */
+/* ---------- Inside the findings panel ---------- */
+/* Evidence + journal: darker inset panels */
 .st-key-evidence, .st-key-journal {
-  background: rgba(20, 10, 5, .55); border: 1px solid #6b4a22; border-radius: 10px;
-  padding: 1rem 1.2rem; box-shadow: inset 0 0 30px rgba(0, 0, 0, .4);
+  background: rgba(10, 5, 2, .45); border: 1px solid #6b4a22; border-radius: 10px;
+  padding: .9rem 1.1rem;
 }
 
-/* The Sage's counsel (AI explanation): a parchment letter */
+/* The counsel and the "waiting" page: a parchment letter */
 .st-key-counsel, .st-key-awaiting {
   background: linear-gradient(180deg, #f6ead0, #ead9b2);
-  border: 2px solid #b8893a; border-radius: 6px; padding: 1.2rem 1.5rem;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, .5), inset 0 0 40px rgba(120, 80, 20, .18);
+  border: 2px solid #b8893a; border-radius: 8px; padding: 1rem 1.3rem;
+  box-shadow: inset 0 0 40px rgba(120, 80, 20, .18);
 }
-.st-key-counsel p, .st-key-counsel li, .st-key-counsel strong, .st-key-counsel td, .st-key-counsel th,
-.st-key-awaiting p { color: var(--ink) !important; }
-.st-key-counsel h1, .st-key-counsel h2, .st-key-counsel h3, .st-key-counsel h4 { color: #6b2a14 !important; }
+.st-key-counsel p, .st-key-counsel li, .st-key-counsel strong,
+.st-key-awaiting p, .st-key-awaiting li, .st-key-awaiting strong { color: var(--ink) !important; }
+.st-key-counsel h1, .st-key-counsel h2, .st-key-counsel h3,
+.st-key-awaiting h1, .st-key-awaiting h2, .st-key-awaiting h3 { color: #6b2a14 !important; }
 .st-key-counsel p code, .st-key-counsel li code { background: rgba(120, 80, 20, .15); color: #5a1e10; }
 
+/* At-a-glance chips */
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .2rem; }
+.chip {
+  display: inline-block; padding: .25rem .8rem; border-radius: 999px; font-weight: 600;
+  font-family: 'EB Garamond', Georgia, serif; font-size: 1.12rem; border: 1px solid;
+}
+.chip-case  { background: #efe0bd; color: #4a3218; border-color: #b8893a; }
+.chip-good  { background: #dcefd6; color: #1f4d1a; border-color: #5d9a52; }
+.chip-bad   { background: #f6d6cf; color: #7a1d10; border-color: #b4523f; }
+.chip-warn  { background: #f6e6bf; color: #6b4a06; border-color: #c49a2c; }
+.chip-speed { background: #e4dcf2; color: #3d2a66; border-color: #7f68b0; }
+
+/* Report cards */
+[class*="st-key-card_"] {
+  background: rgba(255, 252, 240, .6); border: 1px solid #c9a660; border-left: 5px solid #b8893a;
+  border-radius: 8px; padding: .55rem .9rem .3rem;
+}
+.st-key-card_intro {
+  background: transparent !important; border: none !important; border-left: 4px solid #6b2a14 !important;
+  border-radius: 0 !important; padding: .1rem .9rem !important;
+}
+.st-key-card_intro p { font-style: italic; font-size: 1.22rem !important; }
+.st-key-card_finding { background: #fff5dc !important; border-left-color: #7a2e1d !important; }
+.card-label {
+  font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 1.3rem;
+  color: #6b2a14; letter-spacing: .02em; margin-bottom: .1rem;
+}
+
 /* Captions */
-[data-testid="stCaptionContainer"] p { color: #bfa77a !important; font-style: italic; }
-.st-key-counsel [data-testid="stCaptionContainer"] p { color: #6e5634 !important; }
+[data-testid="stCaptionContainer"] p { color: #cdb68a !important; font-style: italic; font-size: 1.02rem !important; }
+.st-key-counsel [data-testid="stCaptionContainer"] p,
+.st-key-awaiting [data-testid="stCaptionContainer"] p { color: #6e5634 !important; }
 
-/* Glossary expander */
+/* Glossary / replay expanders */
 [data-testid="stExpander"] details {
-  background: rgba(20, 10, 5, .5); border: 1px solid #6b4a22 !important; border-radius: 8px;
+  background: rgba(10, 5, 2, .45); border: 1px solid #6b4a22 !important; border-radius: 8px;
 }
-[data-testid="stExpander"] summary p {
-  color: var(--gold-soft) !important; font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.15rem; font-weight: 700;
-}
-[data-testid="stExpander"] summary svg { fill: var(--gold-soft); }
-
-/* Spinner text */
-[data-testid="stSpinner"] p { color: var(--gold-soft) !important; font-style: italic; }
 [data-testid="stExpander"] summary,
 [data-testid="stExpander"] summary:hover,
 [data-testid="stExpander"] details[open] > summary {
   background: transparent !important;
   color: var(--gold-soft) !important;
 }
+[data-testid="stExpander"] summary p {
+  color: var(--gold-soft) !important; font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.2rem; font-weight: 700;
+}
+[data-testid="stExpander"] summary svg { fill: var(--gold-soft); }
+
+/* Spinner text */
+[data-testid="stSpinner"] p { color: var(--gold-soft) !important; font-style: italic; }

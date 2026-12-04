@@ -2,7 +2,8 @@
 
 How it works (one run):
   1. Send Claude the system prompt, the user's task, the selected case, and
-     the two tool descriptions.
+     the three tool descriptions (the two supplied tools plus our
+     analyze_complexity tool from complexity_tool.py).
   2. Claude replies with either a tool request or a final report.
   3. For a tool request: validate the tool name and case ID, run the real
      tool from tools.py, record the result, and send it back to Claude.
@@ -29,6 +30,9 @@ sys.path.insert(0, str(PROJECT_ROOT))
 import tools
 from tools import TOOL_DESCRIPTIONS, inspect_case, run_checks  # noqa: E402
 
+sys.path.insert(0, str(AGENT_DIR))
+from complexity_tool import TOOL_DESCRIPTION as COMPLEXITY_TOOL, analyze_complexity  # noqa: E402
+
 # Our own extra cases live in personal_tests/ so the supplied files stay untouched.
 # This tells the supplied tools where to find them.
 PERSONAL_CASES_FILE = PROJECT_ROOT / "personal_tests" / "cases.json"
@@ -43,8 +47,9 @@ MAX_TOOL_CALLS = 4      # assignment limit: at most 4 tool executions per run
 MAX_MODEL_CALLS = 5     # assignment limit: at most 5 model calls per run
 MODEL_TIMEOUT_SECONDS = 60  # give up on one model call after this long
 SUPPORTED_CASES = ["calculator", "task_counter", "average", "duplicate_finder"]
-REQUIRED_TOOLS = {"inspect_case", "run_checks"}  # evidence needed before a report
-TOOL_FUNCTIONS = {"inspect_case": inspect_case, "run_checks": run_checks}
+REQUIRED_TOOLS = {"inspect_case", "run_checks", "analyze_complexity"}  # evidence needed before a report
+TOOL_FUNCTIONS = {"inspect_case": inspect_case, "run_checks": run_checks,
+                  "analyze_complexity": analyze_complexity}
 
 SYSTEM_PROMPT_FILE = AGENT_DIR / "system_prompt.txt"
 
@@ -78,7 +83,8 @@ def build_tools():
     checkable explanation for the activity trace. The real tools ignore it.
     """
     tools = []
-    for desc in TOOL_DESCRIPTIONS:
+    case_param = {"type": "object", "properties": {"case_id": {"type": "string"}}, "required": ["case_id"]}
+    for desc in TOOL_DESCRIPTIONS + [{**COMPLEXITY_TOOL, "parameters": case_param}]:
         schema = json.loads(json.dumps(desc["parameters"]))  # deep copy
         schema["properties"]["reason"] = {
             "type": "string",
@@ -136,7 +142,7 @@ def execute_tool(name, tool_input, selected_case):
     request was rejected before anything ran, so it doesn't use up the limit.
     """
     if name not in TOOL_FUNCTIONS:
-        return {"error": f"Unknown tool '{name}'. Use inspect_case or run_checks."}, True, False
+        return {"error": f"Unknown tool '{name}'. Use one of: {', '.join(TOOL_FUNCTIONS)}."}, True, False
 
     case_id = tool_input.get("case_id") if isinstance(tool_input, dict) else None
     if case_id not in SUPPORTED_CASES:
@@ -172,6 +178,9 @@ def short_preview(name, result):
         lines = [ln for ln in result.get("output", "").strip().splitlines() if ln.strip()]
         last = lines[-1] if lines else "(no output)"
         return f"outcome={result.get('outcome')}, exit_code={result.get('exit_code')}: {last}"
+    if name == "analyze_complexity":
+        found = ", ".join(f"{f['function']} {f['big_o']}" for f in result.get("functions", []))
+        return f"Big-O estimates: {found or '(no functions found)'}"
     return str(result)[:200]
 
 
