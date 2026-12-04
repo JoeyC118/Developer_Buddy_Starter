@@ -231,8 +231,8 @@ def render_notices(result):
     for warning in result.get("warnings", []):
         st.warning(warning)
     if result.get("replay"):
-        st.warning(f"**REPLAY OF AN EARLIER RUN, not a fresh run.** Recorded "
-                   f"{result.get('started_at', 'earlier')} with {result.get('model', 'the model')}. "
+         st.warning(f"**REPLAY OF A SAVED RUN, not a fresh run.** Case: `{result.get('case_id', '?')}`. "
+                   f"Recorded {result.get('started_at', 'earlier')} with {result.get('model', 'the model')}. "
                    "Nothing was executed just now.")
     elif result.get("started_at"):
         st.caption(f"🟢 Live run · {result['started_at']} · model: {result.get('model', '')}")
